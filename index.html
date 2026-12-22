@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Lancer de dé</title>
+<meta name="claude:search" content="Un dé virtuel pour téléphone. On appuie sur le bouton Lancer et l'appli tire un chiffre au hasard entre 1 et 6, affiché en grand et sur la face du dé. Gros dé ivoire sur fond rouge. Aussi : dé à six faces, générateur de nombre aléatoire, dice roller.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#d92b2b" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#5c0f16" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dé">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d92b2b,#5c0f16);--shade:light-dark(#b61d22,#420910);--ink:#fff;--die:light-dark(#fffaf0,#f3e9d8);--edge:light-dark(#dccfb8,#bfae92);--pip:#1d1416;--btn:light-dark(#1d1416,#fffaf0);--btnink:light-dark(#fff,#1d1416)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}html{background:var(--bg)}body{-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 ui-rounded,system-ui,sans-serif}
+main{min-height:100%;max-width:480px;margin:auto;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:20px}
+h1{font-size:20px;font-weight:500;margin:0}
+#die{width:min(62vw,36vh,270px);aspect-ratio:1;padding:13%;padding:min(8vw,4.6vh,34px);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;background:var(--die);border-radius:20%;box-shadow:inset 0 -12px 0 var(--edge),16px 24px 0 var(--shade)}
+#die i{width:74%;aspect-ratio:1;border-radius:50%;background:var(--pip);opacity:0}
+#die i.on{opacity:1}
+#num{font-size:clamp(72px,17vh,130px);font-weight:800;line-height:1;min-height:1em}
+button{width:100%;min-height:72px;border:0;border-radius:20px;background:var(--btn);color:var(--btnink);font:800 24px ui-rounded,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(3px)}
+button:focus-visible{outline:4px solid #fff;outline-offset:4px}
+.roll{animation:r .6s ease-out}
+@keyframes r{0%{transform:none}35%{transform:translateY(-28px) rotate(200deg) scale(.88)}75%{transform:translateY(5px) rotate(345deg)}100%{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.roll{animation:none}}
+</style></head><body>
+<main>
+<h1>Lancer de dé</h1>
+<div id="die" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="num" role="status"></div>
+<button id="go">Lancer</button>
+</main>
+<script>
+{
+const faces={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const die=document.getElementById('die'),num=document.getElementById('num'),go=document.getElementById('go');
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+// Tirage équitable : on écarte les valeurs 252 à 255, qui favoriseraient 1 à 4.
+const draw=()=>{const b=new Uint8Array(1);do crypto.getRandomValues(b);while(b[0]>251);return b[0]%6+1};
+const face=n=>[...die.children].forEach((p,i)=>p.classList.toggle('on',faces[n].includes(i)));
+const show=n=>{face(n);num.textContent=n};
+let busy=false;
+go.addEventListener('click',()=>{
+  if(busy)return;
+  const n=draw();
+  if(calm.matches)return show(n);
+  busy=true;num.textContent='';die.classList.add('roll');
+  const t=setInterval(()=>face(draw()),80);
+  setTimeout(()=>{clearInterval(t);die.classList.remove('roll');show(n);busy=false},600);
+});
+show(draw());
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
