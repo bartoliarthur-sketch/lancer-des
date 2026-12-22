@@ -187,6 +187,20 @@ $('tester').addEventListener('click', async () => {
   try { await appeler({ test: true }); $('etat').textContent = 'Connexion réussie. Les PDF partiront par mail.'; } catch (x) { $('etat').textContent = x.message; }
 });
 
+// Script prêt à coller : chargé à l'avance, car l'iPhone n'autorise la copie que pendant l'appui.
+let script = '';
+const chargerScript = () => fetch('../script-google/Code.gs').then(r => r.ok ? r.text() : '').then(t => { script = t; }).catch(() => {});
+$('reglages').addEventListener('toggle', () => { if ($('reglages').open && !script) chargerScript(); });
+$('copier').addEventListener('click', async () => {
+  if (!script) { $('etat').textContent = 'Le script se charge. Réessayez dans un instant.'; chargerScript(); return; }
+  let cle = lire('aut-cle');
+  if (!/^[\w-]{12,}$/.test(cle)) cle = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
+  if (!ecrire('aut-cle', cle)) { $('etat').textContent = "Ce navigateur refuse d'enregistrer la clé."; return; }
+  $('cle').value = cle;
+  try { await navigator.clipboard.writeText(script.replace("const CLE = 'A-CHANGER'", `const CLE = '${cle}'`)); $('copier').textContent = 'Script copié'; $('etat').textContent = 'Script copié. Passez à l\'étape 2.'; }
+  catch { $('etat').textContent = "La copie n'a pas marché. Réessayez."; }
+});
+
 afficherTexte(); dessiner();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

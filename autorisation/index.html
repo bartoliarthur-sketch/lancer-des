@@ -54,8 +54,14 @@
 </section>
 <details id="reglages"><summary>Réglages de l'envoi</summary>
   <p id="etat" class="note" role="status"></p>
+  <ol>
+    <li>Copiez le script, déjà rempli avec votre clé.<button type="button" class="second" id="copier">Copier le script</button></li>
+    <li>Dans Safari, ouvrez <a href="https://script.google.com/create" target="_blank" rel="noopener">script.google.com/create</a> et collez-le tout à la fin, après la dernière accolade.</li>
+    <li>Enregistrez, puis Déployer, Nouveau déploiement, Application Web. Accès : Tout le monde.</li>
+    <li>Copiez l'adresse finissant par /exec et collez-la ici.</li>
+  </ol>
   <div class="f"><label for="url">Adresse du script Google</label><input id="url" type="url" autocomplete="off" autocapitalize="none" autocorrect="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
-  <div class="f"><label for="cle">Clé secrète</label><input id="cle" type="password" autocomplete="off"></div>
+  <div class="f"><label for="cle">Clé secrète (remplie toute seule)</label><input id="cle" type="password" autocomplete="off"></div>
   <button type="button" class="second" id="tester">Enregistrer et tester</button>
 </details>
 </main>

@@ -23,3 +23,4 @@ button:disabled{opacity:.55}.second{background:#fff;color:var(--red)}
 #alerte{background:#fdeef0;color:#8a0a1f;border-radius:12px;padding:14px;font-weight:600}
 #fini{text-align:center;padding:50px 0}#fini p{margin:0 0 26px;overflow-wrap:anywhere}
 details{border-top:1px solid var(--line);margin-top:36px;padding-top:8px}summary{color:var(--soft);font-size:15px;padding:12px 0;cursor:pointer}
+ol{padding-left:22px}li{margin-bottom:12px}li button{margin:8px 0 0}a{color:#1f5fbf}
