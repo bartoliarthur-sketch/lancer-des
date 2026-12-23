@@ -191,15 +191,17 @@ $('tester').addEventListener('click', async () => {
 let script = '';
 const chargerScript = () => fetch('../script-google/Code.gs').then(r => r.ok ? r.text() : '').then(t => { script = t; }).catch(() => {});
 $('reglages').addEventListener('toggle', () => { if ($('reglages').open && !script) chargerScript(); });
-$('copier').addEventListener('click', async () => {
+async function copierScript(neuve) {
   if (!script) { $('etat').textContent = 'Le script se charge. Réessayez dans un instant.'; chargerScript(); return; }
   let cle = lire('aut-cle');
-  if (!/^[\w-]{12,}$/.test(cle)) cle = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
+  if (neuve || !/^[\w-]{12,}$/.test(cle)) cle = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
   if (!ecrire('aut-cle', cle)) { $('etat').textContent = "Ce navigateur refuse d'enregistrer la clé."; return; }
   $('cle').value = cle;
-  try { await navigator.clipboard.writeText(script.replace("const CLE = 'A-CHANGER'", `const CLE = '${cle}'`)); $('copier').textContent = 'Script copié'; $('etat').textContent = 'Script copié. Passez à l\'étape 2.'; }
-  catch { $('etat').textContent = "La copie n'a pas marché. Réessayez."; }
-});
+  try { await navigator.clipboard.writeText(script.replace("const CLE = 'A-CHANGER'", `const CLE = '${cle}'`)); $('etat').textContent = neuve ? 'Nouvelle clé créée et script copié. Remplacez l\'ancien script dans Google et déployez une nouvelle version : l\'envoi est coupé jusque-là.' : 'Script copié. Passez à l\'étape 2.'; }
+  catch { $('etat').textContent = "La copie n'a pas marché. Appuyez sur Copier le script."; }
+}
+$('copier').addEventListener('click', () => copierScript(false));
+$('neuve').addEventListener('click', () => copierScript(true));
 
 afficherTexte(); dessiner();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

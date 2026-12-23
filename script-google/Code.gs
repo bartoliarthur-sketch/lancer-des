@@ -49,7 +49,6 @@ function traiter(d) {
       body: 'Bonjour ' + propre(d.nom) + ',\n\n'
         + "Vous trouverez ci-joint l'autorisation de droit à l'image que vous avez signée"
         + (d.enfant ? ' pour ' + propre(d.enfant) : '') + '.\n\n'
-        + 'Vous pouvez la retirer à tout moment en répondant à ce mail.\n\n'
         + 'ESF La Rosière',
       attachments: [Utilities.newBlob(octets, 'application/pdf', propre(d.fichier) || 'Droit-image.pdf')],
     });
